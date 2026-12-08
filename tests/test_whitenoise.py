@@ -636,6 +636,29 @@ def test_existing_last_modified_and_etag_headers_preserved():
     assert responder.etag == '"custom"'
 
 
+@pytest.mark.parametrize(
+    "vary,expected",
+    [
+        (None, "Accept-Encoding"),
+        ("Origin", "Origin, Accept-Encoding"),
+        ("Origin, accept-encoding", "Origin, accept-encoding"),
+        ("*", "*"),
+    ],
+)
+def test_vary_header_with_alternatives(vary, expected):
+    gz_path = __file__ + ".gz"
+    stat_cache = {
+        __file__: fake_stat_entry(),
+        gz_path: fake_stat_entry(st_size=512),
+    }
+    headers = [] if vary is None else [("Vary", vary)]
+    responder = StaticFile(
+        __file__, headers, encodings={"gzip": gz_path}, stat_cache=stat_cache
+    )
+    response = responder.get_response("HEAD", {})
+    assert Headers(response.headers).get_all("Vary") == [expected]
+
+
 def test_if_range_date_without_last_modified():
     stat_cache = {__file__: fake_stat_entry()}
     responder = StaticFile(__file__, [], stat_cache=stat_cache)

@@ -191,7 +191,13 @@ class StaticFile:
         headers = Headers(headers_list)
         main_file = files[None]
         if len(files) > 1:
-            headers["Vary"] = "Accept-Encoding"
+            vary = headers["Vary"]
+            if vary is None:
+                headers["Vary"] = "Accept-Encoding"
+            else:
+                existing = {v.strip().lower() for v in vary.split(",")}
+                if not existing & {"accept-encoding", "*"}:
+                    headers["Vary"] = f"{vary}, Accept-Encoding"
         if "Last-Modified" not in headers:
             mtime = main_file.mtime
             # Not all filesystems report mtimes, and sometimes they report an
