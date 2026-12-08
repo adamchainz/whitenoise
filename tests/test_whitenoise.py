@@ -423,6 +423,12 @@ def test_out_of_range_error(server, files):
     assert "Content-Type" not in response.headers
 
 
+def test_zero_length_suffix_range_error(server, files):
+    response = server.get(files.js_url, headers={"Range": "bytes=-0"})
+    assert response.status_code == 416
+    assert response.headers["Content-Range"] == f"bytes */{len(files.js_content)}"
+
+
 def test_head_out_of_range_error(server, files):
     response = server.request(
         "head", files.js_url, headers={"Range": "bytes=10000-11000"}
@@ -438,6 +444,11 @@ def test_head_out_of_range_error(server, files):
         "bytes=5",
         "bytes=a-b",
         "bytes=0-1,3-4",
+        "bytes=-",
+        "bytes=5-2",
+        "bytes=2--1",
+        "bytes=+1-2",
+        "bytes=1_0-",
     ],
 )
 def test_unparsable_range_ignored(server, files, range_header):

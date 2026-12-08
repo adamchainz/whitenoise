@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import errno
 import os
+import re
 import stat
 from calendar import timegm
 from email.utils import formatdate, parsedate
@@ -42,6 +43,9 @@ NOT_MODIFIED_HEADERS = (
 )
 
 RANGE_NOT_SATISFIABLE_HEADERS = frozenset({"access-control-allow-origin"})
+
+# A single int-range or suffix-range: https://www.rfc-editor.org/rfc/rfc9110#section-14.1.1
+BYTE_RANGE_SPEC_RE = re.compile(r"([0-9]*)-([0-9]*)")
 
 
 class SlicedFile(BufferedIOBase):
@@ -120,33 +124,40 @@ class StaticFile:
         headers.append(("Content-Length", str(end - start + 1)))
         return Response(HTTPStatus.PARTIAL_CONTENT, headers, file_handle)
 
-    def get_byte_range(self, range_header, size):
-        start, end = self.parse_byte_range(range_header)
-        if start < 0:
-            start = max(start + size, 0)
-        if end is None:
-            end = size - 1
-        else:
-            end = min(end, size - 1)
-        return start, end
-
     @staticmethod
-    def parse_byte_range(range_header):
+    def get_byte_range(range_header, size):
+        """
+        Return the inclusive (start, end) byte positions selected by a Range
+        header, per https://www.rfc-editor.org/rfc/rfc9110#section-14.1.2
+
+        An unsatisfiable range is returned with start > end. A ValueError is
+        raised for an invalid header, which should be ignored.
+        """
         units, _, range_spec = range_header.strip().partition("=")
         if units != "bytes":
             raise ValueError()
-        # Only handle a single range spec. Multiple ranges will trigger a
-        # ValueError below which will result in the Range header being ignored
-        start_str, sep, end_str = range_spec.strip().partition("-")
-        if not sep:
+        # Only handle a single range spec. Multiple ranges will fail to match,
+        # which will result in the Range header being ignored
+        match = BYTE_RANGE_SPEC_RE.fullmatch(range_spec.strip())
+        if match is None:
             raise ValueError()
-        if not start_str:
-            start = -int(end_str)
-            end = None
-        else:
+        start_str, end_str = match.groups()
+        if start_str:
             start = int(start_str)
-            end = int(end_str) if end_str else None
-        return start, end
+            if not end_str:
+                return start, size - 1
+            end = int(end_str)
+            if end < start:
+                # A last-pos before the first-pos makes the range invalid
+                raise ValueError()
+            return start, min(end, size - 1)
+        if not end_str:
+            raise ValueError()
+        suffix_length = int(end_str)
+        if suffix_length == 0:
+            # Selects no bytes, so is unsatisfiable
+            return size, size - 1
+        return max(size - suffix_length, 0), size - 1
 
     @staticmethod
     def get_range_not_satisfiable_response(file_handle, size, headers):
