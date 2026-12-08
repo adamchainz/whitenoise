@@ -53,6 +53,9 @@ Unreleased
 * Keep all values of repeated headers, such as several ``Link`` headers from ``WHITENOISE_ADD_HEADERS_FUNCTION``, in responses from ``WhiteNoiseMiddleware``.
   Previously, only the last value was sent.
 
+* Make ``CompressedManifestStaticFilesStorage`` with ``WHITENOISE_KEEP_ONLY_HASHED_FILES = True`` also delete the ``.gz`` and ``.br`` versions of unhashed files.
+  Previously, those left by an earlier ``collectstatic`` run remained, and WhiteNoise served them as files in their own right.
+
 * Speed up startup by around 30% when building responses for each static file.
 
 * Preserve any ``Vary`` header set by ``add_headers_function`` for files with compressed variants, adding ``Accept-Encoding`` to it rather than replacing it.

@@ -131,11 +131,14 @@ class CompressedManifestStaticFilesStorage(ManifestStaticFilesStorage):
 
     def delete_files(self, files_to_delete):
         for name in files_to_delete:
-            try:
-                os.unlink(self.path(name))
-            except OSError as e:
-                if e.errno != errno.ENOENT:
-                    raise
+            # Also delete compressed versions left by earlier runs, which would
+            # otherwise be served as files in their own right
+            for path in (name, f"{name}.gz", f"{name}.br"):
+                try:
+                    os.unlink(self.path(path))
+                except OSError as e:
+                    if e.errno != errno.ENOENT:
+                        raise
 
     def create_compressor(self, **kwargs):
         return Compressor(**kwargs)

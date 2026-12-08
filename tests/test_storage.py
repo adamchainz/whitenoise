@@ -91,6 +91,14 @@ def test_delete_files_raises_unexpected_errors(tmp_path):
         storage.delete_files(["directory"])
 
 
+def test_delete_files_deletes_compressed_versions(tmp_path):
+    for name in ("app.css", "app.css.gz", "app.css.br", "other.css.gz"):
+        (tmp_path / name).write_bytes(b"x")
+    storage = CompressedManifestStaticFilesStorage(location=tmp_path)
+    storage.delete_files(["app.css"])
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["other.css.gz"]
+
+
 @pytest.mark.parametrize(
     "exception",
     [TypeError("Other error"), ValueError("Other error"), ValueError()],
