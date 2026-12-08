@@ -56,6 +56,9 @@ Unreleased
 * Make ``CompressedManifestStaticFilesStorage`` with ``WHITENOISE_KEEP_ONLY_HASHED_FILES = True`` also delete the ``.gz`` and ``.br`` versions of unhashed files.
   Previously, those left by an earlier ``collectstatic`` run remained, and WhiteNoise served them as files in their own right.
 
+* Stop redirecting empty paths to ``/`` when serving an ``index.html`` at the root with ``index_file``.
+  When the application is mounted under a ``SCRIPT_NAME``, requests for the mount point without a trailing slash were sent to the site root, rather than the application.
+
 * Speed up startup by around 30% when building responses for each static file.
 
 * Preserve any ``Vary`` header set by ``add_headers_function`` for files with compressed variants, adding ``Accept-Encoding`` to it rather than replacing it.

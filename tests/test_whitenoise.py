@@ -536,6 +536,14 @@ def test_redirect_without_max_age(files):
     assert response.headers == [("Location", "with-index/")]
 
 
+def test_root_index_file_has_no_empty_path_redirect(tmp_path):
+    (tmp_path / "index.html").write_text("hi")
+    instance = WhiteNoise(None, root=tmp_path, index_file=True)
+    assert isinstance(instance.files["/"], StaticFile)
+    assert instance.files["/index.html"].location == "./"
+    assert "" not in instance.files
+
+
 def test_redirect_rejects_unsupported_urls():
     instance = WhiteNoise(None, index_file=True)
     with pytest.raises(ValueError, match="Cannot handle redirect"):

@@ -126,7 +126,10 @@ class WhiteNoise:
             index_url = url[: -len(self.index_file)]
             index_no_slash = index_url.rstrip("/")
             self.files[url] = self.redirect(url, index_url)
-            self.files[index_no_slash] = self.redirect(index_no_slash, index_url)
+            # The root index has no slash-less form to redirect from: an empty
+            # PATH_INFO can only be redirected by knowing SCRIPT_NAME
+            if index_no_slash:
+                self.files[index_no_slash] = self.redirect(index_no_slash, index_url)
             url = index_url
         static_file = self.get_static_file(path, url, stat_cache=stat_cache)
         self.files[url] = static_file
