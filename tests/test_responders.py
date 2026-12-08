@@ -50,6 +50,11 @@ class SlicedFileTests(SimpleTestCase):
         del sliced_file
         assert calls == 1
 
+    def test_read_none_reads_remaining(self):
+        sliced_file = SlicedFile(BytesIO(b"1234567890"), 1, 3)
+        assert sliced_file.read(None) == b"234"
+        assert sliced_file.read(None) == b""
+
 
 class RedirectTests(SimpleTestCase):
     def setUp(self):

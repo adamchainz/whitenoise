@@ -63,7 +63,7 @@ class SlicedFile(BufferedIOBase):
     def read(self, size=-1):
         if self.remaining <= 0:
             return b""
-        if size < 0:
+        if size is None or size < 0:
             size = self.remaining
         else:
             size = min(size, self.remaining)
