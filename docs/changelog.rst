@@ -44,6 +44,9 @@ Unreleased
 * Only strip ``FORCE_SCRIPT_NAME`` from ``STATIC_URL`` when it is a whole path prefix.
   Previously, for example, ``FORCE_SCRIPT_NAME = "/app"`` with ``STATIC_URL = "/application/static/"`` resulted in WhiteNoise serving files under ``/lication/static/``.
 
+* Serve source maps (``.map``), TrueType and OpenType fonts (``.ttf``, ``.otf``), WebVTT text tracks (``.vtt``), and web app manifests (``.webmanifest``) with their standard media types, rather than ``application/octet-stream``.
+  Browsers refuse to load ``<track>`` files with other media types.
+
 * Speed up startup by around 30% when building responses for each static file.
 
 * Preserve any ``Vary`` header set by ``add_headers_function`` for files with compressed variants, adding ``Accept-Encoding`` to it rather than replacing it.

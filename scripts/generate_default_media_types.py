@@ -39,8 +39,18 @@ EXTRA_MIMETYPES = {
     # text/javascript:
     ".js": "text/javascript",
     ".jxl": "image/jxl",
+    # Source maps are JSON: https://tc39.es/ecma426/
+    ".map": "application/json",
     ".md": "text/markdown",
     ".mjs": "text/javascript",
+    # https://www.rfc-editor.org/rfc/rfc8081
+    ".otf": "font/otf",
+    ".ttf": "font/ttf",
+    # Browsers refuse to load <track> files served with other media types:
+    # https://html.spec.whatwg.org/multipage/media.html#text-track-model
+    ".vtt": "text/vtt",
+    # https://www.w3.org/TR/appmanifest/#media-type-registration
+    ".webmanifest": "application/manifest+json",
     "apple-app-site-association": "application/json",
     # Adobe Products - see:
     # https://www.adobe.com/devnet-docs/acrobatetk/tools/AppSec/xdomain.html#policy-file-host-basics

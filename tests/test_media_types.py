@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from whitenoise.media_types import MediaTypes
 
 
@@ -27,3 +29,17 @@ def test_extra_types():
     types = MediaTypes(extra_types={".js": "application/javascript"})
     result = types.get_type("static/app.js")
     assert result == "application/javascript"
+
+
+@pytest.mark.parametrize(
+    "path,expected",
+    [
+        ("static/app.js.map", "application/json"),
+        ("static/font.otf", "font/otf"),
+        ("static/font.ttf", "font/ttf"),
+        ("static/captions.vtt", "text/vtt"),
+        ("static/site.webmanifest", "application/manifest+json"),
+    ],
+)
+def test_extra_default_types(path, expected):
+    assert MediaTypes().get_type(path) == expected
