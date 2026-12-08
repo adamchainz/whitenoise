@@ -50,6 +50,9 @@ Unreleased
 * Skip compressing more file types that are already compressed, speeding up compression: audio files (``.aac``, ``.flac``, ``.m4a``, ``.mp3``, ``.oga``, ``.ogg``, ``.opus``, ``.wma``), ``.mkv`` and ``.ogv`` videos, ``.apng``, ``.heic`` and ``.heif`` images, ``.7z``, ``.rar`` and ``.zst`` archives, and zip-based files (``.docx``, ``.epub``, ``.jar``, ``.odp``, ``.ods``, ``.odt``, ``.pptx``, ``.xlsx``).
   Some audio files compressed just enough for WhiteNoise to create and serve compressed copies of them, which wasted space for negligible gains.
 
+* Keep all values of repeated headers, such as several ``Link`` headers from ``WHITENOISE_ADD_HEADERS_FUNCTION``, in responses from ``WhiteNoiseMiddleware``.
+  Previously, only the last value was sent.
+
 * Speed up startup by around 30% when building responses for each static file.
 
 * Preserve any ``Vary`` header set by ``add_headers_function`` for files with compressed variants, adding ``Accept-Encoding`` to it rather than replacing it.

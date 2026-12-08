@@ -3,6 +3,7 @@ from __future__ import annotations
 import shutil
 import tempfile
 from contextlib import closing
+from http import HTTPStatus
 from types import SimpleNamespace
 from urllib.parse import urljoin, urlparse
 
@@ -11,12 +12,13 @@ from django.conf import settings
 from django.contrib.staticfiles import finders, storage
 from django.core.management import call_command
 from django.core.wsgi import get_wsgi_application
+from django.test import RequestFactory
 from django.test.utils import override_settings
 from django.utils.functional import empty
 
 from tests.utils import AppServer, Files
 from whitenoise.middleware import WhiteNoiseFileResponse, WhiteNoiseMiddleware
-from whitenoise.responders import StaticFile
+from whitenoise.responders import Response, StaticFile
 
 
 def reset_lazy_object(obj):
@@ -286,3 +288,19 @@ def test_immutable_file_test_missing_manifest_entry(tmp):
         assert not middleware.immutable_file_test("", "/static/missing.abc123.css")
     finally:
         reset_lazy_object(storage.staticfiles_storage)
+
+
+def test_serve_combines_repeated_headers():
+    request = RequestFactory().head("/static/app.js")
+    static_file = SimpleNamespace(
+        get_response=lambda method, request_headers: Response(
+            HTTPStatus.OK,
+            [
+                ("Link", "</a.css>; rel=preload"),
+                ("Link", "</b.js>; rel=preload"),
+            ],
+            None,
+        )
+    )
+    response = WhiteNoiseMiddleware.serve(static_file, request)
+    assert response["Link"] == "</a.css>; rel=preload, </b.js>; rel=preload"

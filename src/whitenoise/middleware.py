@@ -130,6 +130,10 @@ class WhiteNoiseMiddleware(WhiteNoise):
         # Remove default content-type
         del http_response["content-type"]
         for key, value in response.headers:
+            # Django responses hold one value per header, so combine repeated
+            # headers, such as several Link headers, into a comma-separated list
+            if key in http_response:
+                value = f"{http_response[key]}, {value}"
             http_response[key] = value
         return http_response
 
