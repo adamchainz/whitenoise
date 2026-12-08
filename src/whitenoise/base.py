@@ -148,7 +148,11 @@ class WhiteNoise:
 
     def candidate_paths_for_url(self, url):
         for root, prefix in self.directories:
-            if url.startswith(prefix):
+            if self.index_file is not None and url + "/" == prefix:
+                # Allow redirecting to the prefix root's index file, as in
+                # non-autorefresh mode
+                yield root.rstrip(os.path.sep)
+            elif url.startswith(prefix):
                 path = os.path.join(root, url[len(prefix) :])
                 if self.path_is_child_of(path, root):
                     yield path

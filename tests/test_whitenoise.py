@@ -556,6 +556,22 @@ def test_autorefresh_without_index_file(files):
     assert instance.find_file("/with-index/") is None
 
 
+def test_autorefresh_redirects_prefix_without_slash(tmp_path):
+    (tmp_path / "index.html").write_text("hi")
+    instance = WhiteNoise(
+        None, root=tmp_path, prefix="pre", index_file=True, autorefresh=True
+    )
+    # Matches the redirect registered in non-autorefresh mode
+    assert instance.find_file("/pre").location == "pre/"
+    assert isinstance(instance.find_file("/pre/"), StaticFile)
+
+
+def test_autorefresh_prefix_without_slash_needs_index_file(tmp_path):
+    (tmp_path / "index.html").write_text("hi")
+    instance = WhiteNoise(None, root=tmp_path, prefix="pre", autorefresh=True)
+    assert instance.find_file("/pre") is None
+
+
 def test_autorefresh_ignores_paths_outside_root(files):
     instance = WhiteNoise(None, root=files.directory, autorefresh=True)
     # posixpath.normpath() preserves a double leading slash, so this URL is
