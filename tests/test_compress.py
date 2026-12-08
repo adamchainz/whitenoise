@@ -65,6 +65,13 @@ def test_with_custom_extensions():
     assert compressor.extension_re == re.compile(r"\.(jpg)$", re.IGNORECASE)
 
 
+def test_with_dotted_custom_extensions():
+    compressor = Compressor(extensions=[".jpg", "png"], quiet=True)
+    assert not compressor.should_compress("image.jpg")
+    assert not compressor.should_compress("image.png")
+    assert compressor.should_compress("app.js")
+
+
 def test_with_falsey_extensions():
     compressor = Compressor(quiet=True)
     assert compressor.get_extension_re("") == re.compile("^$")

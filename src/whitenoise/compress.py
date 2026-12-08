@@ -96,9 +96,9 @@ class Compressor:
         if not extensions:
             return re.compile("^$")
         else:
-            return re.compile(
-                r"\.({})$".format("|".join(map(re.escape, extensions))), re.IGNORECASE
-            )
+            # Accept extensions with a leading dot too, like ".css"
+            names = (re.escape(extension.lstrip(".")) for extension in extensions)
+            return re.compile(r"\.({})$".format("|".join(names)), re.IGNORECASE)
 
     def should_compress(self, filename):
         return not self.extension_re.search(filename)

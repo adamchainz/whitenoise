@@ -61,6 +61,9 @@ Unreleased
 
 * In autorefresh mode, redirect requests for a prefix without its trailing slash, such as ``/static``, to the prefix’s index file, as non-autorefresh mode does.
 
+* Accept extensions with a leading dot, such as ``".css"``, in ``WHITENOISE_SKIP_COMPRESS_EXTENSIONS`` and the ``whitenoise.compress`` command.
+  Previously, they were silently ignored, so those files were still compressed.
+
 * Speed up startup by around 30% when building responses for each static file.
 
 * Preserve any ``Vary`` header set by ``add_headers_function`` for files with compressed variants, adding ``Accept-Encoding`` to it rather than replacing it.
