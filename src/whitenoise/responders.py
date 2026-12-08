@@ -213,10 +213,16 @@ class StaticFile:
 
     @staticmethod
     def get_not_modified_response(headers):
+        # Index the first value of each header, matching Headers.get(), to avoid
+        # a linear scan per lookup
+        values = {}
+        for key, value in headers.items():
+            values.setdefault(key.lower(), value)
         not_modified_headers = []
         for key in NOT_MODIFIED_HEADERS:
-            if key in headers:
-                not_modified_headers.append((key, headers[key]))
+            value = values.get(key.lower())
+            if value is not None:
+                not_modified_headers.append((key, value))
         return Response(
             status=HTTPStatus.NOT_MODIFIED, headers=not_modified_headers, file=None
         )
@@ -225,13 +231,25 @@ class StaticFile:
     def get_alternatives(base_headers, files):
         # Sort by size so that the smallest compressed alternative matches first
         alternatives = []
+        # Build header lists directly, rather than copying into a new Headers
+        # object for each file, which is slow when there are many files
+        without_length = [
+            item for item in base_headers.items() if item[0].lower() != "content-length"
+        ]
+        without_length_or_encoding = [
+            item for item in without_length if item[0].lower() != "content-encoding"
+        ]
         files_by_size = sorted(files.items(), key=lambda i: i[1].size)
         for encoding, file_entry in files_by_size:
-            headers = Headers(base_headers.items())
-            headers["Content-Length"] = str(file_entry.size)
             if encoding:
-                headers["Content-Encoding"] = encoding
-            alternatives.append((encoding, file_entry.path, headers.items()))
+                headers = [
+                    *without_length_or_encoding,
+                    ("Content-Length", str(file_entry.size)),
+                    ("Content-Encoding", encoding),
+                ]
+            else:
+                headers = [*without_length, ("Content-Length", str(file_entry.size))]
+            alternatives.append((encoding, file_entry.path, headers))
         return alternatives
 
     def is_not_modified(self, request_headers):

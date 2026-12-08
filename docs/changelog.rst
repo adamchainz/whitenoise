@@ -44,6 +44,8 @@ Unreleased
 * Only strip ``FORCE_SCRIPT_NAME`` from ``STATIC_URL`` when it is a whole path prefix.
   Previously, for example, ``FORCE_SCRIPT_NAME = "/app"`` with ``STATIC_URL = "/application/static/"`` resulted in WhiteNoise serving files under ``/lication/static/``.
 
+* Speed up startup by around 30% when building responses for each static file.
+
 * Preserve any ``Vary`` header set by ``add_headers_function`` for files with compressed variants, adding ``Accept-Encoding`` to it rather than replacing it.
 
 * Serve ``.woff`` files with the standard ``font/woff`` media type, rather than the deprecated ``application/font-woff``.
