@@ -47,6 +47,9 @@ Unreleased
 * Serve source maps (``.map``), TrueType and OpenType fonts (``.ttf``, ``.otf``), WebVTT text tracks (``.vtt``), and web app manifests (``.webmanifest``) with their standard media types, rather than ``application/octet-stream``.
   Browsers refuse to load ``<track>`` files with other media types.
 
+* Skip compressing more file types that are already compressed, speeding up compression: audio files (``.aac``, ``.flac``, ``.m4a``, ``.mp3``, ``.oga``, ``.ogg``, ``.opus``, ``.wma``), ``.mkv`` and ``.ogv`` videos, ``.apng``, ``.heic`` and ``.heif`` images, ``.7z``, ``.rar`` and ``.zst`` archives, and zip-based files (``.docx``, ``.epub``, ``.jar``, ``.odp``, ``.ods``, ``.odt``, ``.pptx``, ``.xlsx``).
+  Some audio files compressed just enough for WhiteNoise to create and serve compressed copies of them, which wasted space for negligible gains.
+
 * Speed up startup by around 30% when building responses for each static file.
 
 * Preserve any ``Vary`` header set by ``add_headers_function`` for files with compressed variants, adding ``Accept-Encoding`` to it rather than replacing it.

@@ -95,3 +95,11 @@ def test_main_error(files_dir):
         compress_main([files_dir, "--quiet"])
 
     assert excinfo.value.args == ("woops",)
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["song.mp3", "song.OPUS", "clip.mkv", "photo.heic", "book.epub", "dist.zst"],
+)
+def test_skip_already_compressed_formats(filename):
+    assert not Compressor().should_compress(filename)

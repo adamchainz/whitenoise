@@ -367,7 +367,7 @@ arguments upper-cased with a 'WHITENOISE\_' prefix.
 
 .. attribute:: WHITENOISE_SKIP_COMPRESS_EXTENSIONS
 
-    :default: ``('jpg', 'jpeg', 'png', 'gif', 'webp', 'jxl', 'avif', 'zip', 'gz', 'tgz', 'bz2', 'tbz', 'xz', 'br', 'swf', 'flv', 'woff', 'woff2', '3gp', '3gpp', 'asf', 'avi', 'm4v', 'mov', 'mp4', 'mpeg', 'mpg', 'webm', 'wmv')``
+    :default: ``('7z', 'br', 'bz2', 'gz', 'rar', 'tbz', 'tgz', 'xz', 'zip', 'zst', 'docx', 'epub', 'jar', 'odp', 'ods', 'odt', 'pptx', 'xlsx', 'aac', 'flac', 'm4a', 'mp3', 'oga', 'ogg', 'opus', 'wma', 'flv', 'swf', 'woff', 'woff2', 'apng', 'avif', 'gif', 'heic', 'heif', 'jpeg', 'jpg', 'jxl', 'png', 'webp', '3gp', '3gpp', 'asf', 'avi', 'm4v', 'mkv', 'mov', 'mp4', 'mpeg', 'mpg', 'ogv', 'webm', 'wmv')``
 
     File extensions to skip when compressing.
 
