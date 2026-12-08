@@ -197,6 +197,8 @@ def main(argv=None):
         default=Compressor.SKIP_COMPRESS_EXTENSIONS,
     )
     args = parser.parse_args(argv)
+    if not os.path.isdir(args.root):
+        parser.error(f"No directory at: {args.root}")
 
     compressor = Compressor(
         extensions=args.extensions,

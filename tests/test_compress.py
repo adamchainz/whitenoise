@@ -104,6 +104,13 @@ def test_main_error(files_dir):
     assert excinfo.value.args == ("woops",)
 
 
+def test_main_missing_root(tmp_path, capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        compress_main([str(tmp_path / "missing"), "--quiet"])
+    assert excinfo.value.code == 2
+    assert "No directory at:" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize(
     "filename",
     ["song.mp3", "song.OPUS", "clip.mkv", "photo.heic", "book.epub", "dist.zst"],
