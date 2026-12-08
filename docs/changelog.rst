@@ -41,6 +41,9 @@ Unreleased
 * Parse ``Range`` headers strictly.
   Invalid ranges, such as ``bytes=5-2`` or those with non-digit characters, are now ignored rather than answered with ``416 Range Not Satisfiable``, and the zero-length suffix range ``bytes=-0`` now gets a ``416`` response rather than the whole file.
 
+* Only strip ``FORCE_SCRIPT_NAME`` from ``STATIC_URL`` when it is a whole path prefix.
+  Previously, for example, ``FORCE_SCRIPT_NAME = "/app"`` with ``STATIC_URL = "/application/static/"`` resulted in WhiteNoise serving files under ``/lication/static/``.
+
 * Serve ``.woff`` files with the standard ``font/woff`` media type, rather than the deprecated ``application/font-woff``.
 
   `PR #722 <https://github.com/evansd/whitenoise/pull/722>`__.

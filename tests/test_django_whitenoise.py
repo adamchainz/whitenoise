@@ -261,6 +261,18 @@ def test_static_prefix_not_under_force_script_name():
     assert middleware.static_prefix == "/static/"
 
 
+def test_static_prefix_under_force_script_name():
+    middleware = make_middleware(FORCE_SCRIPT_NAME="/app/", STATIC_URL="/app/static/")
+    assert middleware.static_prefix == "/static/"
+
+
+def test_static_prefix_sharing_force_script_name_text():
+    middleware = make_middleware(
+        FORCE_SCRIPT_NAME="/app", STATIC_URL="/application/static/"
+    )
+    assert middleware.static_prefix == "/application/static/"
+
+
 def test_autorefresh_with_finders_serves_root_files(root_files):
     middleware = make_middleware(DEBUG=True, WHITENOISE_ROOT=root_files.directory)
     static_file = middleware.find_file("/" + root_files.robots_path)
